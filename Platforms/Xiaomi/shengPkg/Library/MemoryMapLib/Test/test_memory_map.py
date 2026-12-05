@@ -2,15 +2,17 @@
 """Host qualification of ShengPrepareMemoryMap() R1 ("Kernel" 0xA8000000+256 MiB reclaim)."""
 from pathlib import Path
 import ctypes
+import shutil
 import struct
 import subprocess
+import sys
 import tempfile
 
 MM_DIR = Path(__file__).resolve().parent.parent
 
 
 def build_fdt(memory_ranges, reserved_nodes, memreserve, initrd_start, initrd_end, mpss_disabled=True, ddr_size=8):
-    """Build a valid v17 FDT matching sheng 8 GiB layout."""
+    """Build a valid v17 FDT matching sheng 8/12/16 GiB layout."""
     strings = bytearray()
     str_off = {}
 
@@ -297,11 +299,17 @@ int run_fallback(EFI_MEMORY_REGION_DESCRIPTOR *out_desc, uint8_t *out_count) {
   return (mPreparedCount != 0) ? 1 : 0;
 }
 ''')
-    lib = work / 'mm.dylib'
-    subprocess.run([
-        'clang', '-Wall', '-Wextra', '-Werror', '-fsanitize=undefined', '-fno-sanitize-recover=all',
-        *extra_cflags, '-shared', '-fPIC', '-I', str(work), '-I', str(MM_DIR), str(harness), '-o', str(lib)
-    ], check=True)
+    cc = shutil.which('clang') or shutil.which('gcc')
+    assert cc is not None, 'Neither clang nor gcc found in PATH'
+    ext = '.dylib' if sys.platform == 'darwin' else '.so'
+    lib = work / f'mm{ext}'
+    cmd = [
+        cc, '-Wall', '-Wextra', '-Werror', '-fsanitize=undefined', '-fno-sanitize-recover=all',
+        *extra_cflags, '-shared', '-fPIC', '-I', str(work), '-I', str(MM_DIR), str(harness), '-o', str(lib),
+    ]
+    if Path(cc).name.startswith('gcc') and sys.platform != 'darwin':
+        cmd.append('-lubsan')
+    subprocess.run(cmd, check=True)
     return ctypes.CDLL(str(lib))
 
 
