@@ -429,7 +429,7 @@ def main():
         descs_12g = run_case(lib, fdt_addr, fdt_12g)
         assert len(descs_12g) < 128, len(descs_12g)
         high_12g = sorted([(d.Address, d.Address + d.Length) for d in descs_12g if d.Address >= 0x880000000 and d.MemoryType == CONV])
-        assert high_12g == [(0x880000000, 0x8B9D00000), (0x8C0000000, fdt_addr), (fdt_12g_end, 0x900000000), (0x901000000, 0xB00000000)], high_12g
+        assert high_12g == [(0x880000000, 0x8B9000000), (0x8C0000000, fdt_addr), (fdt_12g_end, 0x900000000), (0x901000000, 0xB00000000)], high_12g
         # High-bank /reserved-memory carveout must NOT overlap any Conv descriptor (left unmapped/excluded)
         hc_overlap = [d for d in descs_12g if d.Address < 0x901000000 and d.Address + d.Length > 0x900000000]
         assert all(d.MemoryType == RESERV for d in hc_overlap), hc_overlap
@@ -443,7 +443,7 @@ def main():
         descs_16g = run_case(lib, fdt_addr, fdt_16g)
         assert len(descs_16g) < 128, len(descs_16g)
         high_16g = sorted([(d.Address, d.Address + d.Length) for d in descs_16g if d.Address >= 0x880000000 and d.MemoryType == CONV])
-        assert high_16g == [(0x880000000, 0x8B9D00000), (0x8C0000000, fdt_addr), (fdt_16g_end, 0xC00000000)], high_16g
+        assert high_16g == [(0x880000000, 0x8B9000000), (0x8C0000000, fdt_addr), (fdt_16g_end, 0xC00000000)], high_16g
         fdt_16g_res = [d for d in descs_16g if d.Address == fdt_addr and d.Address + d.Length == fdt_16g_end and d.MemoryType == RESERV]
         assert len(fdt_16g_res) == 1, fdt_16g_res
 

@@ -270,8 +270,9 @@ ShengPrepareMemoryMap (IN CONST VOID *Fdt)
   for (UINTN I = 0; I < ReservedCount; I++) {
     if (!ShengCut (Free, &FreeCount, Reserved[I])) { return; }
   }
-  // Keep the ADSP's fixed DMA buffer and both ABL handoff inputs out of DXE allocations.
-  if (!ShengCut (Free, &FreeCount, (SHENG_RAM_RANGE){0xd0000000, 0xd0010000}) ||
+  // Keep the static abort guard, the ADSP's fixed DMA buffer and both ABL handoff inputs out of DXE allocations.
+  if (!ShengCut (Free, &FreeCount, (SHENG_RAM_RANGE){0x8b9000000ULL, 0x8c0000000ULL}) ||
+      !ShengCut (Free, &FreeCount, (SHENG_RAM_RANGE){0xd0000000, 0xd0010000}) ||
       (UINT64)(UINTN)Fdt > MAX_UINT64 - Total - SHENG_PAGE_MASK) { return; }
   Inputs[1] = (SHENG_RAM_RANGE){(UINT64)(UINTN)Fdt, (UINT64)(UINTN)Fdt + Total};
   for (UINTN I = 0; I < ARRAY_SIZE (Inputs); I++) {
